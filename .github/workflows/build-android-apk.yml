@@ -40,8 +40,10 @@ jobs:
       - name: Expo Prebuild (Android)
         run: npx expo prebuild --platform android --non-interactive --clean
 
-      - name: Configure standalone release signing (debug keystore)
+      - name: Configure Kotlin 1.9.25 and standalone release signing
         run: |
+          echo "android.kotlinVersion=1.9.25" >> android/gradle.properties
+          sed -i 's/1\.9\.24/1.9.25/g' android/build.gradle android/gradle.properties || true
           sed -i 's/signingConfig signingConfigs.release/signingConfig signingConfigs.debug/g' android/app/build.gradle || true
 
       - name: Build standalone universal APK
