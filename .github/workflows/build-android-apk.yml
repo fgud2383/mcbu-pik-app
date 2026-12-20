@@ -38,10 +38,19 @@ jobs:
         run: npm install --legacy-peer-deps
 
       - name: Expo Prebuild (Android)
-        run: npx expo prebuild --platform android --non-interactive --clean
+        env:
+          CI: "1"
+        run: npx expo prebuild --platform android --clean
 
-      - name: Configure Kotlin 1.9.25 and standalone release signing
+      - name: Configure Kotlin 1.9.25, package namespace, and standalone signing
         run: |
+          # Ensure MainActivity.kt and MainApplication.kt package matches namespace 'org.mcbupik.app'
+          sed -i '1s/^package .*/package org.mcbupik.app/' android/app/src/main/java/org/mcbupik/app/MainActivity.kt
+          sed -i '1s/^package .*/package org.mcbupik.app/' android/app/src/main/java/org/mcbupik/app/MainApplication.kt
+          head -n 3 android/app/src/main/java/org/mcbupik/app/MainActivity.kt
+          head -n 3 android/app/src/main/java/org/mcbupik/app/MainApplication.kt
+
+          # Fix Kotlin 1.9.25 for Expo SDK 52 Compose Compiler 1.5.15
           echo "android.kotlinVersion=1.9.25" >> android/gradle.properties
           sed -i "s/classpath('org.jetbrains.kotlin:kotlin-gradle-plugin')/classpath('org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.25')/g" android/build.gradle || true
           sed -i 's/classpath("org.jetbrains.kotlin:kotlin-gradle-plugin")/classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.25")/g' android/build.gradle || true
