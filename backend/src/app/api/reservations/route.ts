@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { requireAuth } from '@/lib/auth';
+import { sendExpoPush } from '@/lib/push';
 
 export async function GET(req: NextRequest) {
   const { user, error } = await requireAuth(req);
@@ -79,6 +80,25 @@ export async function POST(req: NextRequest) {
         user: { select: { fullName: true } },
       },
     });
+
+    // Atölye rezervasyonunda Uygulama Kurucusu (100) ve Başkan'a (80) anlık Push bildirimi
+    const leaders = await prisma.user.findMany({
+      where: {
+        status: 'APPROVED',
+        role: { level: { gte: 80 } },
+        expoPushToken: { not: null },
+      },
+      select: { expoPushToken: true },
+    });
+    const dateLabel = start.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit' });
+    const startLabel = start.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+    const endLabel = end.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+    await sendExpoPush(
+      leaders.map((l) => l.expoPushToken),
+      'Yeni Atölye Rezervasyonu',
+      `${user.fullName}, ${reservation.equipment.name} ekipmanını ${dateLabel} ${startLabel}-${endLabel} için rezerve etti.`,
+      { screen: 'Operations', reservationId: reservation.id }
+    );
 
     return NextResponse.json({ reservation }, { status: 201 });
   } catch (err) {
