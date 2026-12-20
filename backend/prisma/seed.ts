@@ -45,7 +45,7 @@ async function main() {
   const rolesData = [
     {
       slug: 'founder',
-      name: 'Uygulama Kurucusu',
+      name: 'Başkan Yardımcısı', // Ekranda "Başkan Yardımcısı" görünür, arka planda en üst değiştirilemez yetki (level 100)
       level: 100,
       badgeColor: '#2563EB', // Kulüp logosu ana kobalt mavi
       isImmutable: true,     // Değiştirilemez / yetkisi düşürülemez
@@ -63,27 +63,12 @@ async function main() {
     },
     {
       slug: 'vice_president',
-      name: 'Başkan Yardımcısı',
-      level: 60,
+      name: 'Başkan Yrd.',
+      level: 70,
       badgeColor: '#0284C7',
       isImmutable: false,
       canSwitchTeams: true,
-      defaultPermissions: [
-        PermissionKey.APPROVE_USERS,
-        PermissionKey.MANAGE_ROLES,
-        PermissionKey.MANAGE_INVENTORY,
-        PermissionKey.VIEW_BUDGET,
-        PermissionKey.MANAGE_BUDGET,
-        PermissionKey.ACCESS_TECH_LIBRARY,
-        PermissionKey.MANAGE_TECH_LIBRARY,
-        PermissionKey.CREATE_EVENT,
-        PermissionKey.CREATE_POLL,
-        PermissionKey.MANAGE_ATTENDANCE,
-        PermissionKey.MANAGE_SPONSORS,
-        PermissionKey.MANAGE_TASKS,
-        PermissionKey.MANAGE_EQUIPMENT,
-        PermissionKey.SEND_ANNOUNCEMENTS,
-      ],
+      defaultPermissions: ALL_PERMISSIONS, // Başkan ile birebir aynı yetkiler
     },
     {
       slug: 'board',
@@ -124,6 +109,12 @@ async function main() {
     },
   ];
 
+  // Eski şemadan geçişte benzersiz isim çakışmasını önle
+  await prisma.role.updateMany({
+    where: { slug: 'vice_president', name: 'Başkan Yardımcısı' },
+    data: { name: 'Başkan Yrd.', level: 70 },
+  });
+
   const roleMap: Record<string, { id: string }> = {};
   for (const r of rolesData) {
     const role = await prisma.role.upsert({
@@ -142,18 +133,20 @@ async function main() {
   }
   console.log('✅ 5 Kademeli Hiyerarşi + Misafir rolleri oluşturuldu.');
 
-  // 3. Değiştirilemez "Uygulama Kurucusu" Hesabını Oluştur
+  // 3. Değiştirilemez En Üst Yetkili Hesabı ("Başkan Yardımcısı" rozetiyle) Oluştur
   const founderEmail = (process.env.FOUNDER_EMAIL || 'projeveinovasyonkulubu@gmail.com').trim().toLowerCase();
-  const founderName = process.env.FOUNDER_NAME || 'MCBÜ PİK Kurucusu';
+  const founderName = process.env.FOUNDER_NAME || 'Efe Güdürü';
   const founderPassword = process.env.FOUNDER_INITIAL_PASSWORD || 'ChangeMeOnFirstLogin2026!';
   const passwordHash = await bcrypt.hash(founderPassword, 12);
 
   const founder = await prisma.user.upsert({
     where: { email: founderEmail },
     update: {
+      fullName: 'Efe Güdürü',
       roleId: roleMap['founder'].id,
       status: UserStatus.APPROVED,
       teamId: null, // null + canSwitchTeams=true => Her iki takıma ve kulüp geneline tam erişim
+      customPermissions: ALL_PERMISSIONS,
     },
     create: {
       email: founderEmail,
