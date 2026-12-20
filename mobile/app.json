@@ -1,0 +1,52 @@
+{
+  "expo": {
+    "name": "MCBÜ PİK",
+    "slug": "mcbu-pik-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/club-logo.png",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "image": "./assets/club-logo.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#09090B"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "org.mcbupik.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Envanter zimmet ve toplantı yoklaması QR kodlarını okutmak için kamera erişimi gereklidir."
+      }
+    },
+    "android": {
+      "package": "org.mcbupik.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/club-logo.png",
+        "backgroundColor": "#09090B"
+      },
+      "permissions": [
+        "CAMERA",
+        "POST_NOTIFICATIONS",
+        "SCHEDULE_EXACT_ALARM"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "QR kod okutmak için kamera izni gereklidir."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/club-logo.png",
+          "color": "#2563EB"
+        }
+      ]
+    ],
+    "extra": {
+      "apiUrl": "https://mcbu-pik-api.vercel.app/api"
+    }
+  }
+}
