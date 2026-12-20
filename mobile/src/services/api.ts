@@ -1,10 +1,8 @@
-import Constants from 'expo-constants';
 import * as SecureStore from 'expo-secure-store';
 import { clearSyncQueueItem, enqueueOfflineMutation, getSyncQueue, loadCache, saveCache } from './offlineCache';
 
 export const API_BASE_URL =
   process.env.EXPO_PUBLIC_API_URL ||
-  (Constants.expoConfig?.extra?.apiUrl as string) ||
   'https://mcbu-pik-api.vercel.app/api';
 
 const ACCESS_KEY = 'mcbu_pik_access_token';
